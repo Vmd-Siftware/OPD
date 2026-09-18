@@ -1,0 +1,15 @@
+{
+  "name": "hospital-opd-website-v56-database",
+  "version": "56.0.0",
+  "private": true,
+  "description": "Hospital OPD Management Website with MySQL database backend and database connection settings",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

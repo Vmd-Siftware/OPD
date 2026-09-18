@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital OPD Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<header>
+  <h1 id="hospitalTitle">Hospital OPD Management</h1>
+  <p id="hospitalSubTitle">OPD Registration System</p>
+</header>
+
+<nav>
+  <button data-section="dashboard">Dashboard</button>
+  <button data-section="opd">New OPD</button>
+  <button data-section="patients">Patients</button>
+  <button data-section="reports">Reports</button>
+  <button data-section="prescription">Prescription</button>
+  <button data-section="settings" id="settingsNavBtn">Settings</button>
+</nav>
+
+<main>
+<section id="dashboard" class="section active">
+  <h2>Dashboard</h2>
+  <div class="cards">
+    <div class="card"><span>Today OPD</span><b id="todayCount">0</b></div>
+    <div class="card"><span>Today Fees</span><b id="todayFees">₹0.00</b></div>
+    <div class="card"><span>Total Patients</span><b id="totalPatients">0</b></div>
+  </div>
+</section>
+
+<section id="opd" class="section">
+  <div class="section-head">
+    <h2 id="opdHeading">New OPD Registration</h2>
+    <button id="newBtn" class="primary">New</button>
+  </div>
+
+  <form id="opdForm" autocomplete="off">
+    <input type="hidden" id="recordId">
+
+    <div class="reopd-bar">
+      <label>Old UHID / Re-OPD
+        <input id="oldUhid" placeholder="Enter old UHID and press Enter">
+      </label>
+      <span id="oldUhidStatus"></span>
+    </div>
+
+    <div class="form-grid opd-compact-grid">
+      <label>Date<input id="date" type="date" tabindex="1"></label>
+      <label>Time<input id="time" type="time" tabindex="2"></label>
+      <label>UHID No.<input id="uhid" readonly></label>
+      <label>Appointment No.<input id="appointmentNo" readonly tabindex="3"></label>
+
+      <label>Department<select id="department" tabindex="4"></select><small>F2 = New &nbsp; F3 = Modify &nbsp; Delete = Remove</small></label>
+      <label>Doctor<select id="doctor" tabindex="5"></select><small>F2 = New &nbsp; F3 = Modify</small></label>
+      <label class="compact-field title-field">Title<select id="title" tabindex="6">
+        <option>Mr.</option><option>Mast</option><option>Miss</option><option>Mrs</option><option>B/o.</option>
+      </select></label>
+      <label class="patient-name-field">Patient Name<input id="patientName" tabindex="7"></label>
+
+      <label class="compact-field relation-field">Relation<select id="relation" tabindex="8">
+        <option>S/o.</option><option>D/o.</option><option>W/o.</option>
+      </select></label>
+      <label class="relative-name-field">Relative Name<input id="relativeName" tabindex="9"></label>
+      <label class="age-field">Age<input id="age" type="number" min="0" tabindex="10"></label>
+      <label class="age-unit-field">Age Unit<select id="ageUnit" tabindex="11"><option>Year</option><option>Month</option><option>Day</option></select></label>
+      <label class="compact-field gender-field">Gender<select id="gender" tabindex="12"><option>Male</option><option>Female</option><option>Other</option></select></label>
+      <label class="compact-field agency-field">Agency<select id="agency" tabindex="13"><option>General</option><option>TPA</option><option>Insurance</option><option>Corporate</option><option>Other</option></select></label>
+
+      <label class="wide">Address<textarea id="address" rows="1" tabindex="14"></textarea></label>
+      <label>Mobile Number<input id="mobile" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="10" tabindex="15"></label>
+      <label class="fee-field">Fees<input id="fees" type="number" min="0" step="0.01" tabindex="16"></label>
+      <label class="fee-field">Discount<input id="discount" type="number" min="0" step="0.01" value="0" tabindex="17"></label>
+      <label class="net-fee-field">Net Fees<input id="netFees" readonly></label>
+      <label class="compact-field payment-field">Payment<select id="payment" tabindex="18"><option>Cash</option><option>UPI</option></select></label>
+      <label class="wide">Remark<textarea id="remark" rows="1" tabindex="19"></textarea></label>
+    </div>
+
+    <div class="actions" id="saveActions">
+      <button type="button" class="success" id="savePrintBtn">Save &amp; Print</button>
+    </div>
+  </form>
+</section>
+
+<section id="patients" class="section">
+  <div class="section-head">
+    <h2>Patient List</h2>
+    <input id="patientSearch" placeholder="Search UHID / Mobile / Patient Name">
+  </div>
+  <div class="patient-date-filter">
+    <label>From Date<input id="patientFromDate" type="date"></label>
+    <label>To Date<input id="patientToDate" type="date"></label>
+    <button type="button" class="primary" id="patientDateFilter">Show</button>
+    <button type="button" id="patientDateClear">Current Month</button>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>UHID</th><th>Date</th><th>Time</th><th>Patient</th><th>Department</th><th>Doctor</th><th>Fees</th><th>Action</th></tr></thead>
+    <tbody id="patientTable"></tbody></table>
+  </div>
+</section>
+
+<section id="reports" class="section">
+  <h2>Reports</h2>
+  <div class="report-controls">
+    <select id="reportType">
+      <option value="datewise">Date-wise Patient</option>
+      <option value="dayfees">Day-wise Fees</option>
+      <option value="monthfees">Month-wise Fees</option>
+      <option value="doctorwise">Doctor-wise Patient</option>
+      <option value="departmentwise">Department-wise Patient</option>
+      <option value="paymentwise">Payment-wise Fees</option>
+    <option value="deletedwise">Deleted Records</option>
+    </select>
+    <label class="report-date">From Date<input id="reportFromDate" type="date"></label>
+    <label class="report-date">To Date<input id="reportToDate" type="date"></label>
+    <select id="reportDoctor"></select>
+    <select id="reportDepartment"></select>
+    <button class="primary" id="runReport">Show Report</button>
+    <button id="printReport">Print</button>
+  </div>
+  <div class="table-wrap">
+    <table><thead id="reportHead"></thead><tbody id="reportBody"></tbody><tfoot id="reportFoot"></tfoot></table>
+  </div>
+</section>
+
+<section id="prescription" class="section">
+  <div class="section-head">
+    <h2>Doctor Prescription</h2>
+  </div>
+  <div class="prescription-panel">
+    <label>UHID No.<input id="prescriptionUhid" placeholder="Enter UHID, e.g. UHID2627000020"></label>
+    <label>Prescription Image<input id="prescriptionFile" type="file" accept="image/*"></label>
+    <div class="prescription-actions">
+      <button type="button" class="primary" id="savePrescription">Save Prescription</button>
+      <button type="button" id="printPrescription">Print Prescription</button>
+    </div>
+    <div id="prescriptionStatus" class="settings-note"></div>
+    <div id="prescriptionPreview" class="prescription-preview"></div>
+  </div>
+</section>
+
+<section id="settings" class="section">
+  <h2>Hospital Settings</h2>
+  <div class="settings-grid">
+    <label>Hospital Name<input id="setHospitalName"></label>
+    <label>Specialties<input id="setSpecialties" placeholder="e.g. General Medicine, Pediatrics"></label>
+    <label>Registration Number<input id="setRegistrationNumber"></label>
+    <label>Financial Year (UHID)<select id="setFinancialYear"></select>
+      <small>Example: 2627 = 01/04/2026 to 31/03/2027</small>
+    </label>
+    <label>New Financial Year<input id="newFinancialYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2829"></label>
+    <button type="button" class="secondary" id="addFinancialYear" style="align-self:end;height:36px">Add New Financial Year</button>
+    <label>Contact Number<input id="setContactNumber"></label>
+    <label class="wide">Address<textarea id="setAddress" rows="3"></textarea></label>
+    <label>SMS Service
+      <select id="setSmsEnabled"><option value="false">OFF</option><option value="true">ON</option></select>
+    </label>
+    <label class="wide">SMS API / Backend URL
+      <input id="setSmsApiUrl" placeholder="https://your-server.example.com/api/send-sms">
+      <small>Browser se direct SMS provider key na rakhein. Yahan apne secure backend/proxy ka URL dein.</small>
+    </label>
+    <label>Sender ID / Header<input id="setSmsSender" placeholder="Hospital sender ID"></label>
+    <label class="wide">SMS Template
+      <textarea id="setSmsTemplate" rows="3" placeholder="Dear {patientName}, your OPD registration is successful. UHID: {uhid}, Appointment No: {appointmentNo}."></textarea>
+      <small>Variables: {patientName} {uhid} {appointmentNo} {date} {time} {hospitalName}</small>
+    </label>
+  </div>
+  <div class="settings-danger">
+    <h3>Delete Entry</h3>
+    <p>UHID डालकर किसी active patient entry को delete करें। Password required होगा और record Deleted Records में चला जाएगा.</p>
+    <div class="delete-entry-row">
+      <input id="deleteEntryUhid" placeholder="Enter UHID">
+      <button type="button" class="danger" id="deleteEntryBtn">Delete Entry</button>
+    </div>
+
+    <h3 class="bulk-delete-title">Delete All Entries</h3>
+    <p><b>Warning:</b> यह सभी active patient entries को एक साथ Deleted Records में भेज देगा। वहाँ से records restore किए जा सकते हैं.</p>
+    <button type="button" class="danger" id="deleteAllEntriesBtn">Delete All Entries</button>
+    <button type="button" class="danger secondary-danger" id="clearAllDeletedBtn">Clear All Deleted Records Permanently</button>
+  </div>
+  <div class="settings-db-card">
+    <h3>Database Settings (MySQL)</h3>
+    <p>यहाँ MySQL server की connection details test करके तुरंत apply कर सकते हैं। Password browser में save नहीं किया जाता। Server restart होने पर <code>.env</code> की settings लागू होंगी।</p>
+    <div class="settings-grid database-settings-grid">
+      <label>DB Host<input id="dbHost" placeholder="localhost"></label>
+      <label>DB Port<input id="dbPort" type="number" min="1" max="65535" placeholder="3306"></label>
+      <label>DB User<input id="dbUser" placeholder="root"></label>
+      <label>DB Password<input id="dbPassword" type="password" placeholder="Enter MySQL password" autocomplete="new-password"></label>
+      <label>Database Name<input id="dbName" placeholder="hospital_opd"></label>
+    </div>
+    <div class="db-settings-actions">
+      <button type="button" class="secondary" id="dbTestBtn">Test Connection</button>
+      <button type="button" class="primary" id="dbApplyBtn">Test & Apply</button>
+      <span id="dbSettingsStatus" class="db-settings-status"></span>
+    </div>
+  </div>
+  <button class="primary" id="saveSettings">Save Settings</button>
+  <p class="settings-note">SMS is sent only when SMS Service is ON and a valid secure backend URL is configured.</p>
+</section>
+</main>
+</div>
+
+<div id="deletePasswordModal" class="password-modal" hidden>
+  <div class="password-box">
+    <h3>Delete Record</h3>
+    <p>Enter password to delete this patient record.</p>
+    <input id="deletePassword" type="password" placeholder="Enter password" autocomplete="off">
+    <div class="password-actions">
+      <button type="button" id="deletePasswordCancel">Cancel</button>
+      <button type="button" class="primary" id="deletePasswordOk">Delete</button>
+    </div>
+    <div id="deletePasswordError" class="password-error"></div>
+  </div>
+</div>
+
+<div id="settingsPasswordModal" class="password-modal" hidden>
+  <div class="password-box">
+    <h3>Settings Password</h3>
+    <p>Please enter password to open Settings.</p>
+    <input id="settingsPassword" type="password" placeholder="Enter password" autocomplete="off">
+    <div class="password-actions">
+      <button type="button" id="settingsPasswordCancel">Cancel</button>
+      <button type="button" class="primary" id="settingsPasswordOk">OK</button>
+    </div>
+    <div id="settingsPasswordError" class="password-error"></div>
+  </div>
+</div>
+
+<div id="departmentDeletePasswordModal" class="password-modal" hidden>
+  <div class="password-box">
+    <h3>Delete Department</h3>
+    <p>Enter password to delete the selected department.</p>
+    <input id="departmentDeletePassword" type="password" placeholder="Enter password" autocomplete="off">
+    <div class="password-actions">
+      <button type="button" id="departmentDeletePasswordCancel">Cancel</button>
+      <button type="button" class="primary" id="departmentDeletePasswordOk">Delete</button>
+    </div>
+    <div id="departmentDeletePasswordError" class="password-error"></div>
+  </div>
+</div>
+
+<div id="restorePasswordModal" class="password-modal" hidden>
+  <div class="password-box">
+    <h3>Restore Record</h3>
+    <p>Enter password to restore this patient record.</p>
+    <input id="restorePassword" type="password" placeholder="Enter password" autocomplete="off">
+    <div class="password-actions">
+      <button type="button" id="restorePasswordCancel">Cancel</button>
+      <button type="button" class="primary" id="restorePasswordOk">Restore</button>
+    </div>
+    <div id="restorePasswordError" class="password-error"></div>
+  </div>
+</div>
+
+<div id="deleteEntryPasswordModal" class="password-modal" hidden>
+  <div class="password-box">
+    <h3>Delete Entry</h3>
+    <p>Enter password to delete this patient entry.</p>
+    <input id="deleteEntryPassword" type="password" placeholder="Enter password" autocomplete="off">
+    <div class="password-actions">
+      <button type="button" id="deleteEntryPasswordCancel">Cancel</button>
+      <button type="button" class="primary" id="deleteEntryPasswordOk">Delete</button>
+    </div>
+    <div id="deleteEntryPasswordError" class="password-error"></div>
+  </div>
+</div>
+
+<div id="bulkDeletePasswordModal" class="password-modal" hidden>
+  <div class="password-box">
+    <h3 id="bulkDeleteModalTitle">Delete All Entries</h3>
+    <p id="bulkDeleteModalText">Enter Admin password to continue.</p>
+    <input id="bulkDeletePassword" type="password" placeholder="Enter password" autocomplete="off">
+    <div class="password-actions">
+      <button type="button" id="bulkDeletePasswordCancel">Cancel</button>
+      <button type="button" class="danger" id="bulkDeletePasswordOk">Continue</button>
+    </div>
+    <div id="bulkDeletePasswordError" class="password-error"></div>
+  </div>
+</div>
+
+<div id="printPreviewModal" class="print-preview-modal" hidden>
+  <div class="print-preview-box">
+    <div class="print-preview-head">
+      <b>Print Preview</b>
+      <div class="print-size-wrap">
+        <label for="printSize">Print Size</label>
+        <select id="printSize">
+          <option value="a4">A4</option>
+          <option value="a5">A5</option>
+          <option value="a6">A6</option>
+          <option value="thermal">Thermal 80mm</option>
+        </select>
+        <button type="button" id="closePrintPreview">Close</button>
+      </div>
+    </div>
+    <div id="printPreviewContent"></div>
+    <div class="print-preview-actions">
+      <button type="button" class="success" id="printNowBtn">Print</button>
+      <button type="button" id="closePrintPreview2">Close</button>
+    </div>
+  </div>
+</div>
+<div id="printArea"></div>
+<script src="app.js"></script>
+</body>
+</html>

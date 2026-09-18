@@ -1,0 +1,736 @@
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222}
+header{background:#17324d;color:white;padding:18px 24px}header h1{margin:0;font-size:25px}header p{margin:5px 0 0}
+nav{display:flex;gap:6px;flex-wrap:wrap;background:#fff;padding:10px 18px;border-bottom:1px solid #ddd}
+button{border:1px solid #c8cdd2;background:#fff;padding:9px 15px;border-radius:6px;cursor:pointer;font-weight:600}
+button:focus,input:focus,select:focus,textarea:focus{outline:2px solid #f0c400}
+.primary{background:#1769aa;color:#fff;border-color:#1769aa}.success{background:#168447;color:#fff;border-color:#168447}
+main{max-width:1250px;margin:auto;padding:20px}.section{display:none;background:#fff;padding:12px;border-radius:10px;box-shadow:0 2px 8px #00000012}.section.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 8px}.settings-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+label{font-weight:600;font-size:12px}label input,label select,label textarea{display:block;width:100%;margin-top:2px;padding:5px 7px;border:1px solid #cbd2d9;border-radius:6px;background:#fff;font:inherit}
+.wide{grid-column:span 2}.actions{display:flex;gap:7px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:20px;border:1px solid #ddd;border-radius:10px}.card span{display:block;color:#666}.card b{font-size:25px}
+.table-wrap{overflow:auto;margin-top:15px}table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #ddd;padding:8px;text-align:left;white-space:nowrap}th{background:#edf2f7}
+.report-controls{display:flex;gap:8px;flex-wrap:wrap}.report-controls>*{padding:9px;border:1px solid #ccd2d8;border-radius:6px}
+#patientSearch{padding:9px;min-width:280px;border:1px solid #ccd2d8;border-radius:6px}
+#saveActions button{min-width:110px;padding:7px 10px}
+#opdForm{position:relative}.section-head{margin-bottom:10px}#opd h2{font-size:18px;margin:0}
+@media(max-width:800px){.form-grid,.settings-grid{grid-template-columns:1fr 1fr}.wide{grid-column:span 2}.cards{grid-template-columns:1fr}}
+@media(max-width:500px){.form-grid,.settings-grid{grid-template-columns:1fr}.wide{grid-column:span 1}}
+@media print{body{background:white!important;margin:0!important}#app{display:block!important}#app>header,#app>nav,#app>.section,#app .actions,#app .section-head,#app .topbar,#app .sidebar{display:none!important}#printArea{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important}}
+#printArea{display:none}
+.print-receipt{font-family:Arial,sans-serif;max-width:760px;margin:auto;padding:20px}.print-receipt h1{text-align:center;margin:0}.print-receipt h2{text-align:center;margin:5px 0 15px}.print-receipt .line{border-top:1px solid #222;margin:10px 0}.print-receipt table{border:0}.print-receipt td{border:0;padding:4px}.print-receipt .right{text-align:right}
+
+.password-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+.password-modal[hidden]{display:none}
+.password-box{
+  width:min(360px,90vw);
+  background:#fff;
+  border-radius:12px;
+  padding:22px;
+  box-shadow:0 12px 35px rgba(0,0,0,.25);
+}
+.password-box h3{margin:0 0 8px}
+.password-box p{margin:0 0 14px;color:#555}
+.password-box input{
+  width:100%;
+  box-sizing:border-box;
+  padding:10px 12px;
+  border:1px solid #ccc;
+  border-radius:7px;
+  background:#fff;
+}
+.password-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:14px;
+}
+.password-error{
+  min-height:20px;
+  margin-top:8px;
+  color:#c62828;
+  font-size:14px;
+}
+
+.restore-btn{
+  padding:6px 10px;
+  border:1px solid #2e7d32;
+  border-radius:6px;
+  background:#fff;
+  color:#2e7d32;
+  cursor:pointer;
+}
+.restore-btn:hover{background:#eaf6ea}
+
+label small{display:block;margin-top:1px;font-size:9px;font-weight:500;color:#6b7280}
+
+/* V17: compact OPD dropdown options */
+#title, #relation, #agency, #gender, #payment {
+  width: 88px;
+  height: 30px;
+  padding: 3px 5px;
+  font-size: 11px;
+}
+#title, #relation { width: 72px; }
+#gender { width: 82px; }
+#agency { width: 88px; }
+#payment { width: 78px; }
+
+
+/* V18: tighter spacing and smaller fee fields in OPD registration */
+.form-grid{column-gap:4px;}
+.title-field,.relation-field,.gender-field,.agency-field,.payment-field{justify-self:start;}
+.title-field{width:72px;}
+.relation-field{width:82px;}
+.gender-field{width:82px;}
+.agency-field{width:88px;}
+.payment-field{width:88px;}
+.title-field select,.relation-field select,.gender-field select,.agency-field select,.payment-field select{width:100%;}
+.fee-field{width:110px;justify-self:start;}
+.net-fee-field{width:120px;}
+.fee-field input,.net-fee-field input{width:100%;}
+.patient-name-field,.relative-name-field{margin-left:-4px;}
+
+/* V18: keep compact controls on small screens */
+@media(max-width:800px){
+  .title-field,.relation-field,.gender-field,.agency-field,.payment-field,.fee-field,.net-fee-field{width:100%;}
+  .patient-name-field,.relative-name-field{margin-left:0;}
+}
+
+
+/* V19: compact age + age unit + gender + agency sequence and compact fee fields */
+.age-field{width:72px;justify-self:start;}
+.age-unit-field{width:88px;justify-self:start;}
+.age-field input,.age-unit-field select{width:100%;}
+.fee-field{width:90px;justify-self:start;}
+.net-fee-field{width:95px;justify-self:start;}
+.fee-field input,.net-fee-field input{width:100%;}
+.gender-field{width:82px;}
+.agency-field{width:88px;}
+@media(max-width:800px){
+  .age-field,.age-unit-field,.gender-field,.agency-field,.fee-field,.net-fee-field{width:100%;}
+}
+
+/* V21: extra compact OPD Registration layout */
+#opd .form-grid{
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 2px;
+  row-gap: 5px;
+}
+#opd .form-grid > label{min-width:0;}
+
+/* Row 1 */
+#opd .form-grid > label:nth-child(1),
+#opd .form-grid > label:nth-child(2),
+#opd .form-grid > label:nth-child(3),
+#opd .form-grid > label:nth-child(4){grid-column:span 3;}
+
+/* Row 2: Department, Doctor, Title, Patient Name */
+#opd .form-grid > label:nth-child(5){grid-column:span 3;}
+#opd .form-grid > label:nth-child(6){grid-column:span 3;}
+#opd .title-field{grid-column:span 1 !important;width:68px;margin-right:-1px;}
+#opd .patient-name-field{grid-column:span 5;width:100%;margin-left:-1px;}
+
+/* Row 3: Relation, Relative Name, Age, Age Unit, Gender, Agency, Address */
+#opd .relation-field{grid-column:span 1;width:78px;}
+#opd .relative-name-field{grid-column:span 3;width:100%;margin-left:-1px;}
+#opd .age-field{grid-column:span 1;width:68px;}
+#opd .age-unit-field{grid-column:span 1;width:82px;margin-left:-1px;}
+#opd .gender-field{grid-column:span 1;width:76px;margin-left:-1px;}
+#opd .agency-field{grid-column:span 1;width:82px;margin-left:-1px;}
+
+/* Address ko Agency ke same row me shift kiya gaya */
+#opd .form-grid > label:nth-child(15){grid-column:span 4;width:100%;margin-left:-1px;}
+
+/* Row 4: Mobile + Fees + Discount + Net Fees + Payment + Remark */
+#opd .form-grid > label:nth-child(14){grid-column:span 3;}
+#opd .form-grid > label:nth-child(16){grid-column:span 2;}
+#opd .form-grid > label:nth-child(17){grid-column:span 1;width:82px;}
+#opd .form-grid > label:nth-child(18){grid-column:span 1;width:82px;}
+#opd .net-fee-field{grid-column:span 1;width:88px;}
+#opd .payment-field{grid-column:span 2;width:84px;}
+#opd .form-grid > label:nth-child(21){grid-column:span 7;}
+
+@media(max-width:800px){
+  #opd .form-grid{grid-template-columns:1fr 1fr;column-gap:6px;}
+  #opd .form-grid > label,
+  #opd .title-field,
+  #opd .patient-name-field,
+  #opd .relation-field,
+  #opd .relative-name-field,
+  #opd .age-field,
+  #opd .age-unit-field,
+  #opd .gender-field,
+  #opd .agency-field,
+  #opd .fee-field,
+  #opd .net-fee-field,
+  #opd .payment-field{grid-column:span 1 !important;width:100%;margin-left:0;}
+  #opd .wide{grid-column:span 2 !important;}
+}
+
+
+/* V22: polished compact OPD registration */
+#opd.section{padding:10px 12px;}
+#opd .section-head{margin-bottom:7px;}
+#opd .form-grid.opd-compact-grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:3px;row-gap:4px;}
+#opd .form-grid.opd-compact-grid > label{font-size:11px;}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select,
+#opd .form-grid.opd-compact-grid > label textarea{margin-top:1px;padding:4px 6px;min-height:29px;}
+#opd .form-grid.opd-compact-grid > label:nth-child(1),
+#opd .form-grid.opd-compact-grid > label:nth-child(2),
+#opd .form-grid.opd-compact-grid > label:nth-child(3),
+#opd .form-grid.opd-compact-grid > label:nth-child(4){grid-column:span 2;}
+#opd .form-grid.opd-compact-grid > label:nth-child(5),
+#opd .form-grid.opd-compact-grid > label:nth-child(6){grid-column:span 3;}
+#opd .title-field{grid-column:span 1!important;width:68px;}
+#opd .patient-name-field{grid-column:span 4;width:100%;}
+#opd .relation-field{grid-column:span 1;width:68px;}
+#opd .relative-name-field{grid-column:span 3;width:100%;}
+#opd .age-field{grid-column:span 1;width:58px;}
+#opd .age-unit-field{grid-column:span 1;width:75px;}
+#opd .gender-field{grid-column:span 1;width:70px;}
+#opd .agency-field{grid-column:span 1;width:78px;}
+#opd .form-grid.opd-compact-grid > label:nth-child(15){grid-column:span 4;}
+#opd .form-grid.opd-compact-grid > label:nth-child(14){grid-column:span 2;}
+#opd .fee-field{grid-column:span 1;width:78px;}
+#opd .net-fee-field{grid-column:span 1;width:84px;}
+#opd .payment-field{grid-column:span 1;width:78px;}
+#opd .form-grid.opd-compact-grid > label:nth-child(21){grid-column:span 4;}
+#opd .form-grid.opd-compact-grid > label:nth-child(19) input,
+#opd .form-grid.opd-compact-grid > label:nth-child(20) input,
+#opd .form-grid.opd-compact-grid > label:nth-child(21) textarea{min-height:29px;}
+#opd .form-grid.opd-compact-grid > label:nth-child(1) input,
+#opd .form-grid.opd-compact-grid > label:nth-child(2) input,
+#opd .form-grid.opd-compact-grid > label:nth-child(3) input,
+#opd .form-grid.opd-compact-grid > label:nth-child(4) input{font-size:11px;}
+#opd .patient-name-field input{font-size:12px;}
+#opd .actions{margin-top:7px;}
+@media(max-width:800px){#opd .form-grid.opd-compact-grid{grid-template-columns:1fr 1fr;gap:5px;}#opd .form-grid.opd-compact-grid>label,#opd .title-field,#opd .patient-name-field,#opd .relation-field,#opd .relative-name-field,#opd .age-field,#opd .age-unit-field,#opd .gender-field,#opd .agency-field,#opd .fee-field,#opd .net-fee-field,#opd .payment-field{grid-column:span 1!important;width:100%;}.wide{grid-column:span 2!important;}}
+
+
+/* V23 OPD compact spacing */
+.opd-form label { margin-bottom: 3px !important; }
+#patientName { max-width: 190px !important; }
+#relativeName { max-width: 170px !important; }
+#agency { margin-left: 2px !important; }
+#address { margin-left: 2px !important; }
+
+/* Reliable Save & Print */
+
+/* V24: systematic OPD registration layout */
+#opd .form-grid.opd-compact-grid{
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:2px;
+  row-gap:2px;
+  align-items:end;
+}
+#opd .form-grid.opd-compact-grid > label{
+  min-width:0;
+  margin:0;
+  line-height:1.1;
+}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select,
+#opd .form-grid.opd-compact-grid > label textarea{
+  width:100%;
+  box-sizing:border-box;
+  margin-top:1px;
+}
+
+/* Row 1: Date / Time / UHID / Appointment */
+#opd .form-grid.opd-compact-grid > label:nth-child(1),
+#opd .form-grid.opd-compact-grid > label:nth-child(2),
+#opd .form-grid.opd-compact-grid > label:nth-child(3),
+#opd .form-grid.opd-compact-grid > label:nth-child(4){grid-column:span 2;}
+
+/* Row 2: Department / Doctor / Title / Patient Name */
+#opd .form-grid.opd-compact-grid > label:nth-child(5){grid-column:span 3;}
+#opd .form-grid.opd-compact-grid > label:nth-child(6){grid-column:span 3;}
+#opd .title-field{grid-column:span 1!important;width:64px;}
+#opd .patient-name-field{grid-column:span 3;width:100%;margin-left:0;}
+
+/* Row 3: Relation / Relative / Age / Unit / Gender / Agency / Address */
+#opd .relation-field{grid-column:span 1;width:64px;}
+#opd .relative-name-field{grid-column:span 3;width:100%;margin-left:0;}
+#opd .age-field{grid-column:span 1;width:54px;}
+#opd .age-unit-field{grid-column:span 1;width:72px;}
+#opd .gender-field{grid-column:span 1;width:68px;}
+#opd .agency-field{grid-column:span 1;width:74px;margin-left:0;}
+#opd .form-grid.opd-compact-grid > label:nth-child(15){grid-column:span 4;width:100%;margin-left:0;}
+
+/* Row 4: Mobile / Fees / Discount / Net Fees / Payment / Remark */
+#opd .form-grid.opd-compact-grid > label:nth-child(14){grid-column:span 3;}
+#opd .fee-field{grid-column:span 1;width:70px;}
+#opd .form-grid.opd-compact-grid > label:nth-child(17){width:70px;}
+#opd .net-fee-field{grid-column:span 1;width:76px;}
+#opd .payment-field{grid-column:span 1;width:72px;}
+#opd .form-grid.opd-compact-grid > label:nth-child(21){grid-column:span 5;width:100%;}
+
+/* Cleaner, tighter vertical rhythm */
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select{min-height:28px;padding:3px 5px;}
+#opd .form-grid.opd-compact-grid > label textarea{min-height:28px;padding:3px 5px;}
+#opd .form-grid.opd-compact-grid small{font-size:9px;margin-top:1px;}
+#opd .actions{margin-top:6px;}
+
+@media(max-width:800px){
+  #opd .form-grid.opd-compact-grid{grid-template-columns:1fr 1fr;gap:4px;}
+  #opd .form-grid.opd-compact-grid > label,
+  #opd .title-field,#opd .patient-name-field,#opd .relation-field,
+  #opd .relative-name-field,#opd .age-field,#opd .age-unit-field,
+  #opd .gender-field,#opd .agency-field,#opd .fee-field,
+  #opd .net-fee-field,#opd .payment-field{grid-column:span 1!important;width:100%;margin-left:0;}
+  #opd .wide,#opd .form-grid.opd-compact-grid > label:nth-child(15),
+  #opd .form-grid.opd-compact-grid > label:nth-child(21){grid-column:span 2!important;width:100%;}
+}
+
+/* V25: professional compact OPD form refinement */
+#opd .form-grid.opd-compact-grid{
+  column-gap:1px;
+  row-gap:1px;
+}
+#opd .form-grid.opd-compact-grid > label{
+  letter-spacing:.05px;
+}
+#opd .patient-name-field{grid-column:span 3!important;}
+#opd .relation-field{grid-column:span 1!important;width:58px;}
+#opd .relative-name-field{grid-column:span 3!important;}
+#opd .age-field{grid-column:span 1!important;width:50px;}
+#opd .age-unit-field{grid-column:span 1!important;width:68px;}
+#opd .gender-field{width:64px;}
+#opd .agency-field{width:70px;}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select,
+#opd .form-grid.opd-compact-grid > label textarea{
+  border-radius:4px;
+  border:1px solid #cbd5e1;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+#opd .form-grid.opd-compact-grid > label input:focus,
+#opd .form-grid.opd-compact-grid > label select:focus,
+#opd .form-grid.opd-compact-grid > label textarea:focus{
+  outline:none;
+  border-color:#64748b;
+  box-shadow:0 0 0 2px rgba(100,116,139,.10);
+}
+#opd .form-grid.opd-compact-grid small{
+  line-height:1;
+  white-space:nowrap;
+}
+
+/* V26: equal professional spacing + yellow focus */
+#opd .form-grid.opd-compact-grid{
+  column-gap:4px;
+  row-gap:4px;
+}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select,
+#opd .form-grid.opd-compact-grid > label textarea{
+  width:100%;
+  box-sizing:border-box;
+}
+#opd .form-grid.opd-compact-grid > label input:focus,
+#opd .form-grid.opd-compact-grid > label select:focus,
+#opd .form-grid.opd-compact-grid > label textarea:focus{
+  background-color:#fff59d;
+  border-color:#d4a900;
+  outline:none;
+  box-shadow:0 0 0 2px rgba(212,169,0,.18);
+}
+/* Keyboard focus on buttons */
+#opd .actions button:focus{
+  background-color:#fff59d;
+  color:#111827;
+  outline:2px solid #d4a900;
+  outline-offset:1px;
+}
+@media(max-width:800px){
+  #opd .form-grid.opd-compact-grid{column-gap:4px;row-gap:4px;}
+}
+
+
+/* V26: tighter professional OPD spacing */
+#opd .form-grid.opd-compact-grid{
+  column-gap:1px;
+  row-gap:1px;
+}
+#opd .form-grid.opd-compact-grid > label{
+  padding:0;
+}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select,
+#opd .form-grid.opd-compact-grid > label textarea{
+  margin-top:0;
+}
+#opd .actions{margin-top:4px;}
+/* V27: prevent accidental double-save */
+#saveActions button:disabled{opacity:.6;cursor:not-allowed;pointer-events:none;}
+
+/* V28: bring Patient Name and Relation closer on the same line */
+@media(min-width:801px){
+  #opd .form-grid.opd-compact-grid > .patient-name-field{grid-column:span 3!important;}
+  #opd .form-grid.opd-compact-grid > .relation-field{grid-column:span 1!important; width:58px; margin-left:0;}
+  #opd .form-grid.opd-compact-grid > .relative-name-field{grid-column:span 3!important;}
+}
+
+/* V29: Larger, easier-to-read OPD registration typography */
+#opd .form-grid.opd-compact-grid > label{
+  font-size:14px;
+}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select,
+#opd .form-grid.opd-compact-grid > label textarea{
+  font-size:15px;
+  line-height:1.25;
+}
+#opd .form-grid.opd-compact-grid > label small{
+  font-size:10px;
+}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select{
+  min-height:31px;
+  padding:4px 6px;
+}
+#opd .form-grid.opd-compact-grid > label textarea{
+  min-height:31px;
+  padding:4px 6px;
+}
+
+/* V33: Reliable print preview fallback */
+.print-preview-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:15px;box-sizing:border-box}
+.print-preview-modal[hidden]{display:none}
+.print-preview-box{background:#fff;width:min(850px,96vw);height:min(90vh,900px);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 15px 45px rgba(0,0,0,.3)}
+.print-preview-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #ddd;font-size:16px}
+.print-preview-head button,.print-preview-actions button{padding:7px 14px}
+#printPreviewContent{flex:1;overflow:auto;background:#f4f4f4;padding:15px}
+#printPreviewContent .print-receipt{background:#fff;max-width:760px;margin:auto;min-height:300px;box-sizing:border-box}
+.print-preview-actions{padding:10px 14px;border-top:1px solid #ddd;display:flex;gap:8px;justify-content:flex-end}
+@media print{.print-preview-modal{display:none!important}#printPreviewContent{display:none!important}#printArea{display:block!important}}
+
+/* V34: Print size selector and selected print formats */
+.print-preview-head{gap:12px;flex-wrap:wrap}
+.print-size-wrap{display:flex;align-items:center;gap:7px}
+.print-size-wrap label{font-size:13px;font-weight:600}
+#printSize{min-width:130px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
+/* V58: Real paper-size presets for OPD receipt */
+#printPreviewContent.print-a4 .print-receipt{width:190mm;max-width:190mm;min-height:0}
+#printPreviewContent.print-a5 .print-receipt{width:136mm;max-width:136mm;min-height:0}
+#printPreviewContent.print-a6 .print-receipt{width:97mm;max-width:97mm;min-height:0;font-size:12px}
+#printPreviewContent.print-thermal .print-receipt{width:74mm;max-width:74mm;min-height:0;font-size:11px;padding:6px}
+#printArea.print-a4 .print-receipt{width:190mm;max-width:190mm}
+#printArea.print-a5 .print-receipt{width:136mm;max-width:136mm}
+#printArea.print-a6 .print-receipt{width:97mm;max-width:97mm;font-size:12px}
+#printArea.print-thermal .print-receipt{width:74mm;max-width:74mm;font-size:11px;padding:6px}
+
+/* V37: Stable browser print - no preview/modal controls on paper */
+@media print {
+  html, body { background:#fff !important; margin:0 !important; padding:0 !important; }
+  body > * { visibility:hidden !important; }
+  #printArea, #printArea * { visibility:visible !important; }
+  #printArea { display:block !important; position:absolute !important; left:0 !important; top:0 !important; width:100% !important; margin:0 !important; padding:0 !important; }
+  #printArea .print-receipt { margin:0 auto !important; box-shadow:none !important; }
+  #printPreviewModal { display:none !important; }
+}
+.settings-note{margin-top:10px;font-size:12px;opacity:.8}
+
+/* Re-OPD old UHID lookup */
+.reopd-bar{display:flex;align-items:end;gap:8px;margin:0 0 6px;padding:6px 8px;border:1px solid #d8dee8;border-radius:6px;background:#f8fafc}
+.reopd-bar label{font-size:12px;font-weight:600;display:flex;flex-direction:column;gap:2px;min-width:250px}
+.reopd-bar input{height:28px;padding:4px 7px;box-sizing:border-box}
+#oldUhidStatus{font-size:11px;padding-bottom:6px}
+#oldUhid:focus{background:#fff59d!important;border-color:#d4a900!important}
+@media(max-width:800px){.reopd-bar{align-items:stretch;flex-direction:column}.reopd-bar label{min-width:0}.reopd-bar span{padding-bottom:0}}
+
+
+/* V41: OPD registration field spacing refinement */
+@media(min-width:801px){
+  /* Title and Patient Name closer together */
+  #opd .form-grid.opd-compact-grid > .title-field{
+    width:60px!important;
+    margin-right:-5px!important;
+  }
+  #opd .form-grid.opd-compact-grid > .patient-name-field{
+    grid-column:span 4!important;
+    margin-left:-4px!important;
+  }
+  /* Keep Age immediately beside Relative Name */
+  #opd .form-grid.opd-compact-grid > .relative-name-field{
+    grid-column:span 2!important;
+    margin-right:-2px!important;
+  }
+  #opd .form-grid.opd-compact-grid > .age-field{
+    grid-column:span 1!important;
+    width:58px!important;
+    margin-left:-3px!important;
+  }
+}
+
+/* V43: Larger OPD Registration font */
+#opd{font-size:16px;}
+#opd .form-grid.opd-compact-grid > label{font-size:15px;}
+#opd .form-grid.opd-compact-grid > label input,
+#opd .form-grid.opd-compact-grid > label select,
+#opd .form-grid.opd-compact-grid > label textarea{font-size:16px;}
+#opd .form-grid.opd-compact-grid small{font-size:10px;}
+#opd .actions button{font-size:16px;}
+
+/* V44: OPD top fields compact + Patient Name wider */
+@media(min-width:801px){
+  #opd .form-grid.opd-compact-grid > label:nth-child(1),
+  #opd .form-grid.opd-compact-grid > label:nth-child(2),
+  #opd .form-grid.opd-compact-grid > label:nth-child(3),
+  #opd .form-grid.opd-compact-grid > label:nth-child(4){
+    grid-column:span 2!important;
+  }
+  #opd #date,
+  #opd #time,
+  #opd #uhid,
+  #opd #appointmentNo{
+    width:120px!important;
+    max-width:120px!important;
+  }
+  #opd #date{width:125px!important;max-width:125px!important;}
+  #opd #time{width:105px!important;max-width:105px!important;}
+  #opd #uhid{width:145px!important;max-width:145px!important;}
+  #opd #appointmentNo{width:120px!important;max-width:120px!important;}
+
+  #opd .form-grid.opd-compact-grid > .patient-name-field{
+    grid-column:span 5!important;
+    width:100%!important;
+    margin-left:-4px!important;
+  }
+  #opd #patientName{
+    width:100%!important;
+    max-width:none!important;
+  }
+}
+
+/* V45: Simple professional OPD registration standard layout */
+#opd.section{padding:14px 16px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+#opd .section-head{padding-bottom:10px;border-bottom:1px solid #e5e7eb;margin-bottom:12px}
+#opd .section-head h2{font-size:20px;font-weight:700;color:#17324d}
+#opd .form-grid.opd-compact-grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:8px;row-gap:9px;align-items:end}
+#opd .form-grid.opd-compact-grid>label{font-size:13px;font-weight:600;color:#374151;line-height:1.15}
+#opd .form-grid.opd-compact-grid>label input,
+#opd .form-grid.opd-compact-grid>label select,
+#opd .form-grid.opd-compact-grid>label textarea{height:36px;min-height:36px;margin-top:4px;padding:7px 9px;font-size:14px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#111827;box-shadow:none}
+#opd .form-grid.opd-compact-grid>label textarea{height:36px;min-height:36px;resize:none}
+#opd .form-grid.opd-compact-grid>label input:focus,
+#opd .form-grid.opd-compact-grid>label select:focus,
+#opd .form-grid.opd-compact-grid>label textarea:focus{background:#fffde7!important;border-color:#d6a900;outline:2px solid rgba(214,169,0,.16)}
+#opd .form-grid.opd-compact-grid>label:nth-child(1){grid-column:span 1;width:120px}
+#opd .form-grid.opd-compact-grid>label:nth-child(2){grid-column:span 1;width:105px}
+#opd .form-grid.opd-compact-grid>label:nth-child(3){grid-column:span 2;width:160px}
+#opd .form-grid.opd-compact-grid>label:nth-child(4){grid-column:span 2;width:160px}
+#opd .form-grid.opd-compact-grid>label:nth-child(5){grid-column:span 2}
+#opd .form-grid.opd-compact-grid>label:nth-child(6){grid-column:span 2}
+#opd .title-field{grid-column:span 1!important;width:72px!important}
+#opd .patient-name-field{grid-column:span 3!important;width:100%!important;margin-left:0!important}
+#opd .relation-field{grid-column:span 1!important;width:78px!important}
+#opd .relative-name-field{grid-column:span 3!important;width:100%!important;margin-left:0!important}
+#opd .age-field{grid-column:span 1!important;width:70px!important;margin-left:0!important}
+#opd .age-unit-field{grid-column:span 1!important;width:85px!important;margin-left:0!important}
+#opd .gender-field{grid-column:span 1!important;width:82px!important;margin-left:0!important}
+#opd .agency-field{grid-column:span 1!important;width:90px!important;margin-left:0!important}
+#opd .form-grid.opd-compact-grid>label:nth-child(15){grid-column:span 5!important;width:100%!important;margin-left:0!important}
+#opd .form-grid.opd-compact-grid>label:nth-child(14){grid-column:span 2!important}
+#opd .fee-field{grid-column:span 1!important;width:95px!important}
+#opd .net-fee-field{grid-column:span 1!important;width:105px!important}
+#opd .payment-field{grid-column:span 1!important;width:88px!important}
+#opd .form-grid.opd-compact-grid>label:nth-child(21){grid-column:span 4!important;width:100%!important}
+#opd .reopd-bar{display:flex;align-items:end;gap:10px;margin-bottom:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:7px}
+#opd .reopd-bar label{min-width:290px;font-size:13px}
+#opd .reopd-bar input{height:36px;margin-top:4px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}
+#opd .reopd-bar input:focus{background:#fffde7;border-color:#d6a900;outline:2px solid rgba(214,169,0,.16)}
+#opd .reopd-bar span{font-size:12px;color:#4b5563;padding-bottom:8px}
+#opd .form-grid small{font-size:10px;margin-top:3px;color:#6b7280;font-weight:500}
+#opd .actions{margin-top:13px;padding-top:11px;border-top:1px solid #e5e7eb}
+#opd #savePrintBtn{min-width:135px;height:40px;font-size:15px;font-weight:700;border-radius:6px}
+@media(max-width:900px){
+ #opd .form-grid.opd-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #opd .form-grid.opd-compact-grid>label,#opd .title-field,#opd .patient-name-field,#opd .relation-field,#opd .relative-name-field,#opd .age-field,#opd .age-unit-field,#opd .gender-field,#opd .agency-field,#opd .fee-field,#opd .net-fee-field,#opd .payment-field{grid-column:span 1!important;width:100%!important;margin-left:0!important}
+ #opd .form-grid.opd-compact-grid>label:nth-child(15),#opd .form-grid.opd-compact-grid>label:nth-child(21){grid-column:span 2!important;width:100%!important}
+ #opd .reopd-bar{display:block}.reopd-bar label{display:block;min-width:0!important}.reopd-bar span{display:block;margin-top:5px}
+}
+
+/* V46: Patient Name and Relative Name equal width */
+@media(min-width:901px){
+  #opd .form-grid.opd-compact-grid > .patient-name-field,
+  #opd .form-grid.opd-compact-grid > .relative-name-field{
+    grid-column:span 4!important;
+    width:100%!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+}
+
+
+/* V48: Patient Name and Relative Name exactly equal width */
+@media(min-width:901px){
+  #opd .form-grid.opd-compact-grid > .patient-name-field,
+  #opd .form-grid.opd-compact-grid > .relative-name-field{
+    grid-column:span 4!important;
+    width:100%!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  #opd .form-grid.opd-compact-grid > .patient-name-field input,
+  #opd .form-grid.opd-compact-grid > .relative-name-field input{
+    width:100%!important;
+    max-width:none!important;
+  }
+}
+
+/* V50: Mobile-first OPD registration layout */
+@media (max-width: 600px){
+  *{box-sizing:border-box}
+  body{margin:0;overflow-x:hidden}
+  #app{width:100%;max-width:100%;}
+  header{padding:12px 10px;text-align:center}
+  header h1{font-size:20px!important;line-height:1.2;margin:0}
+  header p{font-size:12px!important;margin:4px 0 0}
+  nav{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    overflow-x:auto!important;
+    gap:5px!important;
+    padding:6px!important;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto!important;min-width:max-content!important;padding:8px 12px!important;font-size:13px!important}
+
+  main{width:100%;padding:0!important}
+  .section{width:100%;margin:0!important;border-radius:0!important;padding:10px!important}
+  #opd.section{padding:10px!important}
+  #opd .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px}
+  #opd .section-head h2{font-size:18px!important;margin:0}
+  #opd #newBtn{padding:7px 12px!important;font-size:13px!important}
+
+  #opd .reopd-bar{
+    display:block!important;
+    width:100%;
+    margin:0 0 10px!important;
+    padding:9px!important;
+  }
+  #opd .reopd-bar label{display:block!important;width:100%!important;min-width:0!important;font-size:13px!important}
+  #opd .reopd-bar input{width:100%!important;height:38px!important;font-size:14px!important}
+  #opd .reopd-bar span{display:block!important;padding:3px 0 0!important;font-size:11px!important}
+
+  #opd .form-grid.opd-compact-grid{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+  #opd .form-grid.opd-compact-grid>label{
+    grid-column:span 2!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    font-size:13px!important;
+  }
+  #opd .form-grid.opd-compact-grid>label input,
+  #opd .form-grid.opd-compact-grid>label select,
+  #opd .form-grid.opd-compact-grid>label textarea{
+    width:100%!important;
+    max-width:none!important;
+    height:40px!important;
+    min-height:40px!important;
+    margin-top:4px!important;
+    padding:8px 9px!important;
+    font-size:16px!important;
+  }
+  #opd .form-grid.opd-compact-grid>label textarea{height:40px!important;min-height:40px!important}
+
+  /* Compact paired fields */
+  #opd .form-grid.opd-compact-grid>label:nth-child(1),
+  #opd .form-grid.opd-compact-grid>label:nth-child(2),
+  #opd .form-grid.opd-compact-grid>label:nth-child(3),
+  #opd .form-grid.opd-compact-grid>label:nth-child(4){grid-column:span 1!important;width:100%!important}
+  #opd .form-grid.opd-compact-grid>label:nth-child(5),
+  #opd .form-grid.opd-compact-grid>label:nth-child(6){grid-column:span 2!important}
+  #opd .form-grid.opd-compact-grid>.title-field{grid-column:span 1!important;width:100%!important}
+  #opd .form-grid.opd-compact-grid>.patient-name-field{grid-column:span 1!important;width:100%!important}
+  #opd .form-grid.opd-compact-grid>.relation-field{grid-column:span 1!important;width:100%!important}
+  #opd .form-grid.opd-compact-grid>.relative-name-field{grid-column:span 1!important;width:100%!important}
+  #opd .form-grid.opd-compact-grid>.age-field,
+  #opd .form-grid.opd-compact-grid>.age-unit-field,
+  #opd .form-grid.opd-compact-grid>.gender-field,
+  #opd .form-grid.opd-compact-grid>.agency-field{grid-column:span 1!important;width:100%!important}
+  #opd .form-grid.opd-compact-grid>label:nth-child(15),
+  #opd .form-grid.opd-compact-grid>label:nth-child(21){grid-column:span 2!important;width:100%!important}
+  #opd .form-grid.opd-compact-grid>label:nth-child(14),
+  #opd .fee-field,
+  #opd .net-fee-field,
+  #opd .payment-field{grid-column:span 1!important;width:100%!important}
+
+  #opd .form-grid small{font-size:9px!important;line-height:1.2}
+  #opd .actions{margin-top:10px!important;padding-top:10px!important}
+  #opd #savePrintBtn{width:100%!important;height:44px!important;font-size:16px!important}
+
+  /* Dashboard cards */
+  .cards{grid-template-columns:1fr!important;gap:8px!important}
+  .card{padding:10px!important}
+
+  /* Tables scroll horizontally instead of breaking the page */
+  .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:760px}
+
+  /* Reports/settings controls */
+  .report-controls,.settings-grid,.settings-row{max-width:100%!important}
+  input,select,textarea,button{max-width:100%}
+}
+
+@media (min-width:601px) and (max-width:900px){
+  #opd .form-grid.opd-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+}
+
+/* V51: Doctor prescription image storage/printing */
+.prescription-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+.prescription-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.prescription-preview{grid-column:1/-1;min-height:120px;border:1px dashed #cbd2d9;border-radius:8px;padding:10px;text-align:center;background:#fafafa}
+.prescription-preview img{max-width:100%;max-height:700px;object-fit:contain}
+.settings-danger{grid-column:1/-1;margin-top:8px;padding:12px;border:1px solid #e5b4b4;border-radius:8px;background:#fff8f8}
+.settings-danger h3{margin:0 0 5px}.settings-danger p{margin:0 0 10px;color:#666;font-size:13px}
+.delete-entry-row{display:flex;gap:8px}.delete-entry-row input{flex:1}
+.danger{background:#c62828;color:#fff;border-color:#c62828}
+@media(max-width:700px){.prescription-panel{grid-template-columns:1fr}.delete-entry-row{flex-direction:column}.prescription-actions button{flex:1}}
+@media print{
+  body.printing-prescription #printArea .print-prescription{display:block!important}
+}
+.print-prescription{font-family:Arial,sans-serif;max-width:900px;margin:auto;padding:15px;text-align:center}
+.print-prescription h1{margin:0 0 4px}.print-prescription .rx-meta{text-align:left;border:1px solid #ddd;padding:8px;margin:10px 0}
+.print-prescription img{max-width:100%;max-height:1050px;object-fit:contain}
+
+
+/* Optional hospital logo: put logo.png inside assets folder. If missing, it stays hidden. */
+.print-logo-wrap{text-align:center;margin:0 0 6px;}
+.print-logo-wrap img{display:block;margin:0 auto;max-width:90px;max-height:70px;object-fit:contain;}
+.print-prescription .print-logo-wrap img{max-width:100px;max-height:80px;}
+@media print{.print-logo-wrap img{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}
+
+/* V53 database connection indicator */
+.db-status{position:fixed;right:10px;bottom:10px;padding:6px 10px;border-radius:6px;background:#fff;border:1px solid #ddd;font-size:11px;z-index:10000;box-shadow:0 2px 8px #0001}
+.db-status.offline{color:#a33}
+
+
+/* V54 Patient List date-between filter */
+.patient-date-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:10px 0 14px;}
+.patient-date-filter label{display:flex;flex-direction:column;gap:4px;font-weight:600;}
+.patient-date-filter input{min-width:150px;}
+@media(max-width:600px){.patient-date-filter{display:grid;grid-template-columns:1fr 1fr;}.patient-date-filter button{width:100%;}.patient-date-filter label input{min-width:0;width:100%;}}
+
+.settings-db-card{grid-column:1/-1;margin-top:8px;padding:14px;border:1px solid #cfd8dc;border-radius:8px;background:#f8fafb}.settings-db-card h3{margin:0 0 6px}.settings-db-card p{margin:0 0 12px;font-size:13px;color:#555}.database-settings-grid{gap:10px}.db-settings-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.db-settings-status{font-size:13px;font-weight:600}.db-settings-status.ok{color:#18794e}.db-settings-status.error{color:#b42318}
