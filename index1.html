@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPD Final - All Features</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui}
+body{margin:0;background:#f1f5f9;display:flex}
+.sidebar{width:210px;background:#0f172a;color:#fff;min-height:100vh;padding:15px;position:fixed}
+.menu div{padding:10px;border-radius:8px;cursor:pointer;margin:3px 0}
+.menu div:hover{background:#1e293b}
+.main{margin-left:210px;padding:14px;width:100%}
+.card{background:#fff;padding:14px;border-radius:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input,select{width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:6px;background:#fff;outline:none}
+input:focus,select:focus{background:#fef9c3!important;border-color:#eab308!important}
+.btn{padding:9px 16px;border:none;border-radius:6px;font-weight:700;cursor:pointer}
+.btn:focus{outline:3px solid #facc15}
+.b{background:#000;color:#fff}.r{background:#ef4444;color:#fff}.g{background:#16a34a;color:#fff}
+table{width:100%;border-collapse:collapse} th,td{padding:6px;border-bottom:1px solid #eee;font-size:12px}
+#lock{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:99}
+#lockBox{background:#fff;padding:20px;border-radius:10px;width:300px}
+</style>
+</head>
+<body>
+<div id="lock"><div id="lockBox"><h3>🔒 Password</h3><input id="pass" type="password" placeholder="Master Password"><br><br><button class="btn b" style="width:100%" onclick="unlock()">Unlock</button><p id="pmsg" style="color:red"></p></div></div>
+
+<div class="sidebar"><h3>OPD System</h3>
+<div class="menu">
+<div onclick="showPage('dash')">Dashboard</div>
+<div onclick="showPage('newopd')">+ New OPD</div>
+<div onclick="showPage('plist')">Patient List</div>
+<div onclick="showPage('setting')">Settings</div>
+</div>
+<div style="font-size:10px;margin-top:30px">Format: <span id="fmtShow">1</span> | <span id="expShow"></span></div>
+</div>
+
+<div class="main">
+<div id="dash" class="page"><div class="card"><h3>Dashboard</h3>Total Patients: <b id="tP">0</b> | Collection: ₹<b id="tC">0</b></div></div>
+
+<div id="newopd" class="page" style="display:none">
+<div class="card"><h3>New OPD - Enter=Next, Esc=Back</h3>
+<div class="grid">
+<div><label>UHID</label><input id="uhid" readonly></div>
+<div><label>Token</label><input id="appNo" readonly></div>
+<div><label>Doctor*</label><select id="doctor" class="nav"></select></div>
+<div><label>Date</label><input id="date" type="date" class="nav"></div>
+<div><label>Time</label><input id="time" type="time" class="nav"></div>
+<div><label>Patient Name*</label><input id="pname" class="nav" placeholder="Enter Name"></div>
+<div><label>Relation</label><select id="relation" class="nav"><option>S/O</option><option>D/O</option><option>W/O</option><option>C/O</option></select></div>
+<div><label>Relative Name</label><input id="rname" class="nav"></div>
+<div><label>Age</label><input id="age" type="number" class="nav"></div>
+<div><label>Unit</label><select id="unit" class="nav"><option>YEAR</option><option>MONTH</option><option>DAY</option></select></div>
+<div><label>Gender</label><select id="gender" class="nav"><option>MALE</option><option>FEMALE</option><option>OTHER</option></select></div>
+<div><label>Mobile</label><input id="mobile" class="nav"></div>
+<div><label>Address</label><input id="address" class="nav"></div>
+<div><label>Pay Mode</label><select id="paymode" class="nav"><option>CASH</option><option>UPI</option><option>CARD</option></select></div>
+<div><label>Fees</label><input id="fees" type="number" value="300" class="nav"></div>
+<div><label>Disc</label><input id="disc" type="number" value="0" class="nav"></div>
+<div><label>Net</label><input id="netfees" readonly></div>
+<div style="grid-column:span 3"><label>Remark</label><input id="remark" class="nav" placeholder="Remark likhe - Enter=Save"></div>
+</div><br>
+<button class="btn b" id="saveBtn" onclick="saveRecord()">SAVE [Enter]</button>
+<button class="btn g" id="printBtn" onclick="printLast()">PRINT [Enter]</button>
+<span id="saveMsg" style="color:green;font-weight:700;margin-left:10px"></span>
+</div></div>
+
+<div id="plist" class="page" style="display:none">
+<div class="card">
+From <input id="fFrom" type="date" style="width:135px"> To <input id="fTo" type="date" style="width:135px">
+<button class="btn b" onclick="applyFilter()">Search</button>
+<button class="btn" onclick="filterAll()">Show All</button>
+<span style="margin-left:15px">Count: <b id="fCount">0</b></span>
+</div>
+<div class="card"><table><thead><tr><th>Date</th><th>UHID</th><th>Name</th><th>Dr</th><th>Action</th></tr></thead><tbody id="plistBody"></tbody></table></div>
+</div>
+
+<div id="setting" class="page" style="display:none">
+<div class="card"><h3>🏥 Hospital Details</h3>
+<div class="grid">
+<div style="grid-column:span 2"><label>Hospital Name</label><input id="hName" value="City Care Hospital"></div>
+<div><label>Speciality</label><input id="hSpec" value="General Physician"></div>
+<div style="grid-column:span 2"><label>Address</label><input id="hAddr" value="Bah, Agra"></div>
+<div><label>Contact</label><input id="hContact" value="9758555388"></div>
+<div style="grid-column:span 3"><label>Registration</label><input id="hReg" value="Reg No: 12345"></div>
+</div><br><button class="btn b" onclick="saveHosp()">Save Hospital</button></div>
+
+<div class="card"><h3>⏰ Demo / Expiry Setting</h3>
+<div class="grid">
+<div><label>Demo Days</label><input id="demoDays" type="number" value="30" oninput="calcExpiry()"></div>
+<div><label>Start Date</label><input id="startDate" type="date" oninput="calcExpiry()"></div>
+<div><label>Last Date / Expiry</label><input id="expiryDate" type="date" readonly style="background:#fee2e2;font-weight:700"></div>
+<div style="grid-column:span 3"><label>Client Name</label><input id="clientName" placeholder="Client Hospital"></div>
+</div><br><button class="btn b" onclick="saveExpiry()">Save Expiry</button> <span id="expiryMsg" style="font-weight:700;margin-left:10px"></span></div>
+
+<div class="card"><h3>🖨️ Slip Format - 5 Options</h3>
+<select id="slipFormat" onchange="saveSlipFormat()" style="padding:12px;font-weight:700"><option value="1">Format 1 - Standard A6 (Best)</option><option value="2">Format 2 - Thermal 80mm POS</option><option value="3">Format 3 - A5 Letterhead</option><option value="4">Format 4 - Token Only Big</option><option value="5">Format 5 - Prescription Style</option></select>
+<div id="formatPreview" style="margin-top:10px;border:1px dashed #ccc;padding:8px;font-size:11px"></div></div>
+
+<div class="card"><h3>👨‍⚕️ Doctors</h3><input id="newDoc" placeholder="New Doctor Name"> <button class="btn b" onclick="addDoc()">Add</button><div id="docList" style="margin-top:10px"></div></div>
+</div>
+</div>
+
+<script>
+const API = "https://crudcrud.com/api/05423fca95f34be68874e9587c28d0d9/patients";
+const PASS = "9758555388Abc";
+let patients=[], filtered=[], doctors=JSON.parse(localStorage.getItem('opd_docs')||'["Dr. Sharma","Dr. Verma"]'), editingId=null, counter=parseInt(localStorage.getItem('uhid_c')||'1'), lastSavedId=null;
+
+async function loadDB(){ try{ let r=await fetch(API); let d=await r.json(); patients=d.map(x=>({id:x._id,...x})); filtered=[...patients]; render(); }catch(e){ document.getElementById('plistBody').innerHTML="<tr><td colspan=5>API Expired - crudcrud.com se naya API banao</td></tr>"; } }
+async function saveRecord(){
+ let obj={ uhid:uhid.value, appNo:appNo.value, doctor:doctor.value, date:date.value, time:time.value, pname:pname.value, relation:relation.value, rname:rname.value, age:age.value, unit:unit.value, gender:gender.value, mobile:mobile.value, address:address.value, paymode:paymode.value, fees:fees.value, disc:disc.value, netfees:netfees.value, remark:remark.value };
+ if(!obj.pname){ alert("Patient Name likho"); pname.focus(); return; }
+ saveMsg.innerText="Saving..."; saveBtn.disabled=true;
+ try{
+  if(editingId){ await fetch(API+"/"+editingId,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}); lastSavedId=editingId; editingId=null; }
+  else { let res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}); let saved=await res.json(); lastSavedId=saved._id; counter++; localStorage.setItem('uhid_c',counter); }
+  saveMsg.innerText="Saved: "+obj.uhid; await loadDB(); clearForNext();
+  setTimeout(()=>{ printBtn.focus(); },200);
+ }catch(e){ saveMsg.innerText="Error - API Expired"; }
+ saveBtn.disabled=false;
+}
+function render(){
+ tP.innerText=patients.length; tC.innerText=patients.reduce((s,p)=>s+(+p.netfees||0),0); fCount.innerText=filtered.length;
+ plistBody.innerHTML=filtered.slice().reverse().map(p=>`<tr><td>${p.date||''}</td><td>${p.uhid||''}</td><td>${p.pname||''}</td><td>${p.doctor||''}</td><td><button onclick="editP('${p.id}')">Edit</button> <button onclick="printOne('${p.id}')">Print</button> <button onclick="delP('${p.id}')">Del</button></td></tr>`).join('');
+ doctor.innerHTML=doctors.map(d=>`<option>${d}</option>`).join('');
+ docList.innerHTML=doctors.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:4px;border-bottom:1px solid #eee">${d} <button onclick="delDoc(${i})">Del</button></div>`).join('');
+ genID();
+}
+function genID(){ let yy=new Date().getFullYear().toString().slice(-2); uhid.value=`UHID${yy}27${String(counter).padStart(6,'0')}`; let cnt=patients.filter(p=>p.doctor==doctor.value).length+1; appNo.value=`${(doctor.value||'DR').slice(0,3).toUpperCase()}-${String(cnt).padStart(3,'0')}`; }
+function clearForNext(){ ['pname','rname','age','mobile','address','remark'].forEach(id=>{ let el=document.getElementById(id); if(el) el.value=''; }); genID(); }
+function clearForNextAfterPrint(){ clearForNext(); saveMsg.innerText=""; doctor.focus(); }
+function editP(id){ let p=patients.find(x=>x.id==id); editingId=id; showPage('newopd'); for(let k in p){ let el=document.getElementById(k); if(el) el.value=p[k]; } }
+async function delP(id){ if(confirm('Delete?')){ await fetch(API+"/"+id,{method:'DELETE'}); loadDB(); } }
+function showPage(id){ if(id=='setting'){ lock.style.display='flex'; return; } document.querySelectorAll('.page').forEach(p=>p.style.display='none'); document.getElementById(id).style.display='block'; }
+function unlock(){ if(pass.value===PASS){ lock.style.display='none'; document.querySelectorAll('.page').forEach(p=>p.style.display='none'); document.getElementById('setting').style.display='block'; } else pmsg.innerText='Wrong Password'; }
+function addDoc(){ if(!newDoc.value) return; doctors.push(newDoc.value); localStorage.setItem('opd_docs',JSON.stringify(doctors)); newDoc.value=''; render(); }
+function delDoc(i){ doctors.splice(i,1); localStorage.setItem('opd_docs',JSON.stringify(doctors)); render(); }
+function saveHosp(){ let o={name:hName.value,spec:hSpec.value,addr:hAddr.value,contact:hContact.value,reg:hReg.value}; localStorage.setItem('hosp_detail',JSON.stringify(o)); alert('Hospital Saved'); }
+function applyFilter(){ let f=fFrom.value, t=fTo.value; filtered=patients.filter(p=>{ if(f&&p.date<f) return false; if(t&&p.date>t) return false; return true; }); render(); }
+function filterAll(){ filtered=[...patients]; render(); }
+function calcExpiry(){ let days=parseInt(demoDays.value||0); let s=startDate.value; if(!s||!days) return; let d=new Date(s); d.setDate(d.getDate()+days); expiryDate.value=d.toISOString().slice(0,10); let remain=Math.ceil((d-new Date())/(1000*60*60*24)); expiryMsg.innerText=remain>0?`✅ ${remain} Din Bacha`: `❌ Expired ${Math.abs(remain)} din`; expiryMsg.style.color=remain>0?'green':'red'; expShow.innerText=remain>0?remain+' Days Left':'Expired'; }
+function saveExpiry(){ let o={days:demoDays.value,start:startDate.value,expiry:expiryDate.value,client:clientName.value}; localStorage.setItem('project_expiry',JSON.stringify(o)); alert('Expiry Saved: '+o.expiry); checkExpiry(); }
+function checkExpiry(){ let data=JSON.parse(localStorage.getItem('project_expiry')||'null'); if(!data||!data.expiry) return; demoDays.value=data.days; startDate.value=data.start; expiryDate.value=data.expiry; clientName.value=data.client||''; calcExpiry(); let today=new Date().toISOString().slice(0,10); if(today>data.expiry){ document.body.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#fff;flex-direction:column;text-align:center"><h1>⛔ Project Expired</h1><p>Last Date: ${data.expiry}</p><input id="masterPass" type="password" placeholder="Master Password" style="padding:10px;width:250px"><br><br><button onclick="if(document.getElementById('masterPass').value=='${PASS}'){localStorage.removeItem('project_expiry'); location.reload();} else alert('Wrong')" style="padding:10px 20px">Unlock</button></div>`; } }
+function saveSlipFormat(){ localStorage.setItem('slip_format',slipFormat.value); fmtShow.innerText=slipFormat.value; previewFormat(); }
+function previewFormat(){ let f=slipFormat.value; formatPreview.innerHTML=`Selected Format ${f} | 1=Standard A6, 2=Thermal 80mm, 3=A5 Letterhead, 4=Token Big, 5=Rx Style`; fmtShow.innerText=f; }
+function loadSlipFormat(){ let f=localStorage.getItem('slip_format')||'1'; slipFormat.value=f; previewFormat(); }
+function loadHosp(){ let d=JSON.parse(localStorage.getItem('hosp_detail')||'null'); if(!d) return; hName.value=d.name||''; hSpec.value=d.spec||''; hAddr.value=d.addr||''; hContact.value=d.contact||''; hReg.value=d.reg||''; }
+
+function printOne(id){
+  let p=patients.find(x=>x.id==id); if(!p) return;
+  let h=JSON.parse(localStorage.getItem('hosp_detail')||'{"name":"City Care Hospital","spec":"General Physician","addr":"Bah, Agra","contact":"9758555388","reg":"Reg No: 12345"}');
+  let fmt=localStorage.getItem('slip_format')||'1';
+  let w=window.open('','_blank'); let html="";
+  if(fmt=="1"){ html=`<div style="width:105mm;padding:10px;border:1px solid #000;font-family:system-ui;font-size:12px"><center><b style="font-size:15px">${h.name}</b><br>${h.spec} | ${h.reg}<br><small>${h.addr} | ${h.contact}</small></center><hr><div style="display:flex;justify-content:space-between"><span>UHID:${p.uhid}</span><span>Token:${p.appNo}</span></div>Date:${p.date} ${p.time} | Dr:${p.doctor}<hr>Patient:<b>${p.pname} ${p.relation} ${p.rname}</b><br>Age:${p.age} ${p.unit}/${p.gender} Mob:${p.mobile}<br>Addr:${p.address}<hr>Fees:₹${p.fees} Disc:${p.disc} Net:<b>₹${p.netfees}</b> (${p.paymode})<br>Remark:${p.remark}<br><br><div style="display:flex;justify-content:space-between"><span>Patient Sign</span><span>Doctor Sign</span></div></div>`; }
+  if(fmt=="2"){ html=`<div style="width:80mm;padding:5px;font-family:monospace;font-size:12px"><center><b>${h.name}</b><br>${h.contact}<br>--------------------------</center>UHID:${p.uhid}<br>TOKEN:${p.appNo}<br>DR:${p.doctor}<br>DATE:${p.date} ${p.time}<br>--------------------------<br>NAME:${p.pname}<br>AGE:${p.age} ${p.unit} ${p.gender}<br>MOB:${p.mobile}<br>--------------------------<br>FEES:Rs.${p.netfees} (${p.paymode})<br>Remark:${p.remark}<br><center>*** Thank You ***</center></div>`; }
+  if(fmt=="3"){ html=`<div style="width:148mm;padding:15px;border:2px solid #000;font-family:system-ui"><div style="display:flex;justify-content:space-between;border-bottom:3px double #000;padding-bottom:8px"><div><h2 style="margin:0">${h.name}</h2><div>${h.spec}</div><small>${h.addr} | Ph:${h.contact} | ${h.reg}</small></div><div style="text-align:right"><b>OPD RECEIPT</b><br>Date:${p.date}</div></div><br><table style="width:100%;font-size:13px"><tr><td>UHID:<b>${p.uhid}</b></td><td>Token:<b>${p.appNo}</b></td><td>Time:${p.time}</td></tr><tr><td colspan=2>Patient:<b>${p.pname} ${p.relation} ${p.rname}</b></td><td>Age/Sex:${p.age}Y/${p.gender}</td></tr><tr><td>Mobile:${p.mobile}</td><td colspan=2>Address:${p.address}</td></tr><tr><td>Doctor:<b>${p.doctor}</b></td><td>Fees:${p.fees}</td><td>Net:<b>₹${p.netfees}</b></td></tr></table><br><br><div style="display:flex;justify-content:space-between"><span>Receptionist</span><span><b>${p.doctor}</b></span></div></div>`; }
+  if(fmt=="4"){ html=`<div style="width:80mm;padding:10px;border:2px dashed #000;text-align:center;font-family:system-ui"><h2 style="margin:0">${h.name}</h2><hr><h1 style="font-size:42px;margin:10px 0">${p.appNo}</h1><b>${p.pname}</b><br>Dr:${p.doctor}<br>Date:${p.date} ${p.time}<br>UHID:${p.uhid}<hr><small>Please wait for your turn</small></div>`; }
+  if(fmt=="5"){ html=`<div style="width:105mm;padding:10px;border:1px solid #000;font-family:system-ui;font-size:12px"><center><b>${h.name}</b><br>${h.spec}<br><small>${h.addr} | ${h.contact}</small></center><hr><div style="font-size:11px">UHID:${p.uhid} | ${p.date} | Dr:${p.doctor} | Token:${p.appNo}<br>Pt:${p.pname} ${p.age}Y/${p.gender} | Mob:${p.mobile}</div><hr><div style="min-height:180px"><b>Rx:</b><br><br><br><br><br><br></div><hr><div>Fees Paid:₹${p.netfees} | Remark:${p.remark}</div></div>`; }
+  w.document.write(html); w.document.close(); w.print();
+  w.onafterprint=()=>{ clearForNextAfterPrint(); };
+  setTimeout(()=>{ clearForNextAfterPrint(); }, 800);
+}
+function printLast(){ if(lastSavedId) printOne(lastSavedId); else if(patients.length) printOne(patients[patients.length-1].id); }
+function nav(){
+ let ins=[...document.querySelectorAll('.nav')];
+ ins.forEach((el,i)=>{
+  el.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){ e.preventDefault(); if(i==ins.length-1){ saveRecord(); } else ins[i+1].focus(); }
+   if(e.key==='Escape' && i>0) ins[i-1].focus();
+  });
+ });
+ printBtn.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); printLast(); } if(e.key==='Escape'){ e.preventDefault(); saveBtn.focus(); } });
+ fees.addEventListener('input',()=>netfees.value=(+fees.value||0)-(+disc.value||0));
+ disc.addEventListener('input',()=>netfees.value=(+fees.value||0)-(+disc.value||0));
+ doctor.addEventListener('change',genID);
+}
+function init(){
+ date.valueAsDate=new Date(); time.value=new Date().toTimeString().slice(0,5);
+ fFrom.value="2026-09-01"; fTo.value=new Date().toISOString().slice(0,10);
+ netfees.value=300; startDate.valueAsDate=new Date();
+ loadHosp(); loadSlipFormat(); checkExpiry(); nav(); loadDB(); genID(); showPage('dash');
+ // expiry auto calc
+ calcExpiry();
+}
+init();
+</script>
+</body>
+</html>
